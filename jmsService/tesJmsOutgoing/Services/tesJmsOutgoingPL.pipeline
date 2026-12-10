@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:pipelineEntry xmlns:con="http://www.bea.com/wli/sb/pipeline/config">
+    <con:coreEntry>
+        <con:binding type="Any XML"/>
+        <con:xqConfiguration>
+            <con:snippetVersion>1.0</con:snippetVersion>
+        </con:xqConfiguration>
+    </con:coreEntry>
+    <con:router>
+        <con:pipeline type="request" name="request-a950131.5b00dcf9.0.1a1a57cd9a0.N8000">
+            <con:stage id="_StageId-a950131.5b00dcf9.0.1a1a57cd9a0.N7ffe" name="Stage1">
+                <con:context/>
+                <con:actions>
+                    <con1:assign varName="RqUID" xmlns:con1="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.5b00dcf9.0.1a1a57cd9a0.N7ffa</con2:id>
+                        <con1:expr>
+                            <con2:xqueryText xmlns:con2="http://www.bea.com/wli/sb/stages/config">data($body/JmsMessage/RqUID)</con2:xqueryText>
+                        </con1:expr>
+                    </con1:assign>
+                    <con1:assign varName="RqTimestamp" xmlns:con1="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.5b00dcf9.0.1a1a57cd9a0.N7ff6</con2:id>
+                        <con1:expr>
+                            <con2:xqueryText xmlns:con2="http://www.bea.com/wli/sb/stages/config">data($body/JmsMessage/RqTimestamp)</con2:xqueryText>
+                        </con1:expr>
+                    </con1:assign>
+                    <con1:assign varName="logInfo" xmlns:con1="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.5b00dcf9.0.1a1a57cd9a0.N7ff3</con2:id>
+                        <con1:expr>
+                            <con2:xqueryText xmlns:con2="http://www.bea.com/wli/sb/stages/config">xquWq:logMessage($name, $RqUID, "NORMAL",
+  concat("Message berhasil di-consume.Name=", $name, ",  RqUID=", $RqUID, ", RqTimestamp=", $RqTimestamp),
+  $body)</con2:xqueryText>
+                        </con1:expr>
+                    </con1:assign>
+                </con:actions>
+            </con:stage>
+        </con:pipeline>
+        <con:pipeline type="response" name="response-a950131.5b00dcf9.0.1a1a57cd9a0.N7fff">
+            <con:stage id="_StageId-a950131.5b00dcf9.0.1a1a57cd9a0.N7ffd" name="Stage1">
+                <con:context/>
+                <con:actions>
+                    <con1:assign varName="logInfo" xmlns:con1="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-ab4490d.66504309.0.1a1a89fcf6d.N7ffe</con2:id>
+                        <con1:expr>
+                            <con2:xqueryText xmlns:con2="http://www.bea.com/wli/sb/stages/config">xquWq:logMessage($name, $RqUID, "Berhasil", "Insert message to DB", $body)</con2:xqueryText>
+                        </con1:expr>
+                    </con1:assign>
+                </con:actions>
+            </con:stage>
+        </con:pipeline>
+        <con:pipeline type="error" name="error-a950131.5b00dcf9.0.1a1a57cd9a0.N7fef">
+            <con:stage id="_StageId-a950131.5b00dcf9.0.1a1a57cd9a0.N7fee" name="Stage1">
+                <con:context/>
+                <con:actions>
+                    <con1:assign varName="logInfo" xmlns:con1="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.5b00dcf9.0.1a1a57cd9a0.N7feb</con2:id>
+                        <con1:expr>
+                            <con2:xqueryText xmlns:con2="http://www.bea.com/wli/sb/stages/config">xquWq:logMessage($name, $RqUID, "ERROR", concat("Insert DB gagal: ", data($fault/ctx:reason)), $body)</con2:xqueryText>
+                        </con1:expr>
+                    </con1:assign>
+                </con:actions>
+            </con:stage>
+        </con:pipeline>
+        <con:flow>
+            <con:pipeline-node name="Pipeline Pair Node1">
+                <con:request>request-a950131.5b00dcf9.0.1a1a57cd9a0.N8000</con:request>
+                <con:response>response-a950131.5b00dcf9.0.1a1a57cd9a0.N7fff</con:response>
+            </con:pipeline-node>
+            <con:route-node name="RouteNode1" error-handler="error-a950131.5b00dcf9.0.1a1a57cd9a0.N7fef" xmlns:con1="http://www.bea.com/wli/sb/stages/routing/config" xmlns:con2="http://www.bea.com/wli/sb/stages/config" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+                <con:context/>
+                <con:actions>
+                    <con1:route>
+                        <con2:id>_ActionId-a950131.31798738.0.1a1a0641710.N7ef0</con2:id>
+                        <con1:service ref="tesJmsOutgoing/jmsTesDB" xsi:type="ref:BusinessServiceRef" xmlns:ref="http://www.bea.com/wli/sb/reference"/>
+                        <con1:operation>insert</con1:operation>
+                        <con1:outboundTransform>
+                            <con3:assign varName="logInfo" xmlns:con3="http://www.bea.com/wli/sb/stages/transform/config">
+                                <con2:id>_ActionId-a950131.5b00dcf9.0.1a1a57cd9a0.N7ff0</con2:id>
+                                <con3:expr>
+                                    <con2:xqueryText>xquWq:logMessage($name, $RqUID, "NORMAL", "Insert message to DB", $body)</con2:xqueryText>
+                                </con3:expr>
+                            </con3:assign>
+                            <con3:replace varName="body" contents-only="true" xmlns:con3="http://www.bea.com/wli/sb/stages/transform/config">
+                                <con2:id>_ActionId-a950131.31798738.0.1a1a0641710.N7eed</con2:id>
+                                <con3:expr>
+                                    <con2:xqueryText><![CDATA[<top:JmsMessageCollection xmlns:top="http://xmlns.oracle.com/pcbpel/adapter/db/top/jmsTesDB">
+  <top:JmsMessage>
+    <top:rquid>{ data($body/JmsMessage/RqUID) }</top:rquid>
+    <top:msgtype>{ data($body/JmsMessage/MsgType) }</top:msgtype>
+    <top:clientid>{ data($body/JmsMessage/ClientID) }</top:clientid>
+    <top:rqtimestamp>{ data($body/JmsMessage/RqTimestamp) }</top:rqtimestamp>
+    <top:reportType>{ data($body/JmsMessage/Report_Type) }</top:reportType>
+    <top:processName>{ data($body/JmsMessage/Process_Name) }</top:processName>
+    <top:receiverId>{ data($body/JmsMessage/Receiver_ID) }</top:receiverId>
+    <top:status>{ data($body/JmsMessage/Status) }</top:status>
+    <top:amount>{ data($body/JmsMessage/Amount) }</top:amount>
+  </top:JmsMessage>
+</top:JmsMessageCollection>]]></con2:xqueryText>
+                                </con3:expr>
+                            </con3:replace>
+                        </con1:outboundTransform>
+                        <con1:responseTransform/>
+                    </con1:route>
+                </con:actions>
+            </con:route-node>
+        </con:flow>
+    </con:router>
+</con:pipelineEntry>

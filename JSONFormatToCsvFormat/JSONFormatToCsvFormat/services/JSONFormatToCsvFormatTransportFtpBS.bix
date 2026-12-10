@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:businessServiceEntry xmlns:con="http://xmlns.oracle.com/servicebus/business/config" xmlns:oper="http://xmlns.oracle.com/servicebus/business/operations" xmlns:ser="http://www.bea.com/wli/sb/services" xmlns:tran="http://www.bea.com/wli/sb/transports" xmlns:env="http://www.bea.com/wli/config/env" xmlns:ftp="http://www.bea.com/wli/sb/transports/ftp" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <con:coreEntry>
+        <con:binding type="abstract XML"/>
+        <oper:operations enabled="true">
+            <oper:throttling/>
+            <oper:resultCachingEnabled>true</oper:resultCachingEnabled>
+        </oper:operations>
+        <con:xqConfiguration>
+            <ser:snippetVersion>1.0</ser:snippetVersion>
+        </con:xqConfiguration>
+    </con:coreEntry>
+    <con:endpointConfig>
+        <tran:provider-id>ftp</tran:provider-id>
+        <tran:inbound>false</tran:inbound>
+        <tran:URI>
+            <env:value>ftp://192.168.56.12:21/../../u01/service/ftp/</env:value>
+        </tran:URI>
+        <tran:outbound-properties>
+            <tran:load-balancing-algorithm>round-robin</tran:load-balancing-algorithm>
+            <tran:retry-count>0</tran:retry-count>
+            <tran:retry-interval>30</tran:retry-interval>
+        </tran:outbound-properties>
+        <tran:provider-specific xsi:type="ftp:FtpEndPointConfiguration">
+            <ftp:outbound-properties>
+                <ftp:timeout>60</ftp:timeout>
+                <ftp:auth-info>
+                    <ftp:service-account ref="JSONFormatToCsvFormat/services/ServiceAccount_FTP"/>
+                </ftp:auth-info>
+                <ftp:destination-file-name>
+                    <ftp:prefix-suffix>
+                        <ftp:prefix/>
+                        <ftp:suffix/>
+                    </ftp:prefix-suffix>
+                </ftp:destination-file-name>
+                <ftp:transfer-mode>binary</ftp:transfer-mode>
+            </ftp:outbound-properties>
+            <ftp:request-encoding>utf-8</ftp:request-encoding>
+        </tran:provider-specific>
+    </con:endpointConfig>
+</con:businessServiceEntry>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project id="8c26e457-cdd0-4aa1-9600-33a58b3bad1e" activeEnvironment="Default" name="REST Project 2" soapui-version="5.10.0" abortOnError="false" runType="SEQUENTIAL" xmlns:con="http://eviware.com/soapui/config"><con:settings/><con:interface xsi:type="con:RestService" id="5c17a99f-b537-496e-82bf-e68132020e65" wadlVersion="http://wadl.dev.java.net/2009/02" name="http://localhost:8018" type="rest" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:definitionCache type="TEXT" rootPart=""/><con:endpoints><con:endpoint>http://localhost:8080</con:endpoint></con:endpoints><con:resource name="Cbs" path="/cbs" id="b6d4a51e-9393-48fe-9a4e-0f57fd854e98"><con:settings/><con:parameters/><con:method name="Cbs 1" id="8d225aa2-d015-49c9-a265-eba3176d60d0" method="POST"><con:settings/><con:parameters/><con:representation type="REQUEST"><con:mediaType>application/json</con:mediaType><con:params/></con:representation><con:representation type="FAULT"><con:mediaType>text/html; charset=UTF-8</con:mediaType><con:status>401</con:status><con:params/><con:element>html</con:element></con:representation><con:representation type="RESPONSE"><con:mediaType xsi:nil="true"/><con:status>0</con:status><con:params/><con:element>data</con:element></con:representation><con:representation type="RESPONSE"><con:mediaType xsi:nil="true"/><con:status>0</con:status><con:params/><con:element>data</con:element></con:representation><con:representation type="RESPONSE"><con:mediaType xsi:nil="true"/><con:status>0</con:status><con:params/><con:element>data</con:element></con:representation><con:representation type="RESPONSE"><con:mediaType>application/json</con:mediaType><con:status>200</con:status><con:params/><con:element xmlns:cbs="http://localhost/cbs">cbs:Response</con:element></con:representation><con:request name="Request 1" id="4ca198e7-c53a-40b3-88c9-af8a3d3e4c89" mediaType="application/json" postQueryString="false"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:endpoint>http://localhost:8018</con:endpoint><con:request>	{
+	  "RqHdr": {
+		"MsgType": "tes",
+		"ClientID": "ERP",
+		"RqUID": "CPSCMC_ cpsProcessingResultConfirmation_abcd1234efgh5678ijkl",
+		"RqTimestamp": "2026-03-03T11:32:58"
+	  },
+	  "ERP_TRANSACTION_OUTBOUND_RESULT": {
+		"P_MHE_HEADER_TBL_ITEM": {
+		  "REPORT_TYPE": "cpsProcessingResultConfirmation",
+		  "PROCESS_NAME": "P10",
+		  "RECEIVER_ID": "CPSCMC",
+		  "REFERENCE_ID": "CPSCMC_ cpsProcessingResultConfirmation_abcd1234efgh5678ijkl",
+		  "SECRET_CODE": "PLAN12345",
+		  "ORGANIZATION_CODE": "SPU",
+		  "STATUS": "S",
+		  "MESSAGE": "Success",
+		  "P_MHE_DETAILS_TBL": {
+			"P_MHE_DETAILS_TBL_ITEM": [
+			  {
+				"LINE_NUMBER": "260811000001102399920",
+				"STATUS": "S",
+				"MESSAGE": "Berhasil"
+			  },
+			  {
+				"LINE_NUMBER": "260811004001102399920",
+				"STATUS": "N",
+				"MESSAGE": ""
+			  },
+			  {
+				"LINE_NUMBER": "df",
+				"STATUS": "",
+			  }
+			]
+		  }
+		}
+	  }
+	}</con:request><con:originalUri>http://localhost/cbs</con:originalUri><con:credentials><con:username>tes</con:username><con:password>tes</con:password><con:selectedAuthProfile>Basic</con:selectedAuthProfile><con:addedBasicAuthenticationTypes>Basic</con:addedBasicAuthenticationTypes><con:authType>Global HTTP Settings</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:parameters/></con:request></con:method></con:resource></con:interface><con:properties/><con:wssContainer/><con:oAuth2ProfileContainer/><con:oAuth1ProfileContainer/><con:sensitiveInformation/></con:soapui-project>

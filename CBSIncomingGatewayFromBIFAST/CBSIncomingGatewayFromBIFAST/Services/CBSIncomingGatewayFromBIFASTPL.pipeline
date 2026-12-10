@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:pipelineEntry xmlns:con="http://www.bea.com/wli/sb/pipeline/config" xmlns:con1="http://www.bea.com/wli/sb/stages/config" xmlns:con2="http://www.bea.com/wli/sb/stages/routing/config" xmlns:con3="http://www.bea.com/wli/sb/stages/transform/config" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <con:coreEntry>
+        <con:binding type="Any XML"/>
+        <con:xqConfiguration>
+            <con:snippetVersion>1.0</con:snippetVersion>
+        </con:xqConfiguration>
+    </con:coreEntry>
+    <con:router errorHandler="error-N3f57c7ff.N162323d8.0.17ed7c641fa.N7e5b">
+        <con:pipeline type="request" name="request-N3f57c7ff.N162323d8.0.17ed7c641fa.N7fcd">
+            <con:stage id="_StageId-N3f57c7ff.N162323d8.0.17ed7c641fa.N7f94" name="Init" xmlns:con1="http://www.bea.com/wli/sb/stages/transform/config" xmlns:con2="http://www.bea.com/wli/sb/stages/config" xmlns:con3="http://www.bea.com/wli/sb/stages/routing/config">
+                <con:context>
+                    <con2:userNsDecl prefix="ns" namespace="urn:iso"/>
+                </con:context>
+                <con:actions>
+                    <con1:assign varName="RqUID" xmlns:con4="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id>_ActionId-N3f57c7ff.2f4633dd.0.17efc640580.N7fdd</con2:id>
+                        <con1:expr>
+                            <con2:xqueryText>$body/ns:BusMsg/ns:Document/ns:FIToFICstmrCdtTrf/*:CdtTrfTxInf/*:PmtId/*:EndToEndId/text()</con2:xqueryText>
+                        </con1:expr>
+                    </con1:assign>
+                    <con4:assign varName="RefID" xmlns:con4="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id>_ActionId-N3f57c7ff.N1d129895.0.17fb6f01447.N7f54</con2:id>
+                        <con1:expr>
+                            <con2:xqueryText>$body/ns:BusMsg/ns:Document/ns:FIToFICstmrCdtTrf/*:CdtTrfTxInf/*:PmtId/*:TxId/text()</con2:xqueryText>
+                        </con1:expr>
+                    </con4:assign>
+                    <con1:assign varName="TrxType" xmlns:con4="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id>_ActionId-N3f57c7ff.2f4633dd.0.17efc640580.N7fd9</con2:id>
+                        <con1:expr>
+                            <con2:xqueryText>$body/ns:BusMsg/ns:AppHdr/*:BizMsgIdr/text()</con2:xqueryText>
+                        </con1:expr>
+                    </con1:assign>
+                    <con1:assign varName="MsgType" xmlns:con4="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id>_ActionId-N3f57c7ff.2f4633dd.0.17efc640580.N7fd6</con2:id>
+                        <con1:expr>
+                            <con2:xqueryText>$body/ns:BusMsg/ns:AppHdr/*:MsgDefIdr/text()</con2:xqueryText>
+                        </con1:expr>
+                    </con1:assign>
+                    <con1:assign varName="SvcType" xmlns:con4="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id>_ActionId-N3f57c7ff.2f4633dd.0.17efc640580.N7fd3</con2:id>
+                        <con1:expr>
+                            <con2:xqueryText>$body/*:BusMsg/*:AppHdr/*:BizSvc/text()</con2:xqueryText>
+                        </con1:expr>
+                    </con1:assign>
+                    <con1:javaScript xmlns:con4="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id>_ActionId-N3f57c7ff.N162323d8.0.17ed7c641fa.N7f93</con2:id>
+                        <con4:script>var currentTime = new Date();
+process.startTime = currentTime.getTime();
+process.name = "CBSIncomingGatewayFromBIFAST";</con4:script>
+                        <con1:timeout>5</con1:timeout>
+                    </con1:javaScript>
+                    <con4:ifThenElse xmlns:con4="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id>_ActionId-N3f57c7ff.N1d129895.0.17fb6f01447.N7f59</con2:id>
+                        <con4:case id="_BranchId-N3f57c7ff.N1d129895.0.17fb6f01447.N7f58">
+                            <con4:condition>
+                                <con2:xqueryText>fn:empty($RefID)</con2:xqueryText>
+                            </con4:condition>
+                            <con4:actions>
+                                <con4:assign varName="RefID">
+                                    <con2:id>_ActionId-N3f57c7ff.N1d129895.0.17fb6f01447.N7f57</con2:id>
+                                    <con1:expr>
+                                        <con2:xqueryText>$body/ns:BusMsg/ns:Document/ns:FIToFIPmtStsRpt/*:TxInfAndSts/*:OrgnlTxId/text()</con2:xqueryText>
+                                    </con1:expr>
+                                </con4:assign>
+                            </con4:actions>
+                        </con4:case>
+                        <con4:default/>
+                    </con4:ifThenElse>
+                    <con4:ifThenElse xmlns:con4="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id>_ActionId-N3f57c7ff.N1d129895.0.17fb6f01447.N7ffa</con2:id>
+                        <con4:case id="_BranchId-N3f57c7ff.N1d129895.0.17fb6f01447.N7ff9">
+                            <con4:condition>
+                                <con2:xqueryText>fn:empty($RqUID)</con2:xqueryText>
+                            </con4:condition>
+                            <con4:actions>
+                                <con4:assign varName="RqUID">
+                                    <con2:id>_ActionId-N3f57c7ff.N1d129895.0.17fb6f01447.N7fc5</con2:id>
+                                    <con1:expr>
+                                        <con2:xqueryText>$body/ns:BusMsg/ns:Document/ns:FIToFIPmtStsRpt/*:TxInfAndSts/*:OrgnlEndToEndId/text()</con2:xqueryText>
+                                    </con1:expr>
+                                </con4:assign>
+                                <con4:ifThenElse>
+                                    <con2:id>_ActionId-N3f57c7ff.N1d129895.0.17fb6f01447.N7ee8</con2:id>
+                                    <con4:case id="_BranchId-N3f57c7ff.N1d129895.0.17fb6f01447.N7ee7">
+                                        <con4:condition>
+                                            <con2:xqueryText>fn:empty($RqUID)</con2:xqueryText>
+                                        </con4:condition>
+                                        <con4:actions>
+                                            <con4:assign varName="RqUID">
+                                                <con2:id>_ActionId-N3f57c7ff.N1d129895.0.17fb6f01447.N7ee6</con2:id>
+                                                <con1:expr>
+                                                    <con2:xqueryText>$body/ns:BusMsg/ns:AppHdr/*:BizMsgIdr/text()</con2:xqueryText>
+                                                </con1:expr>
+                                            </con4:assign>
+                                            <con4:assign varName="isNotif">
+                                                <con2:id>_ActionId-N3f57c7ff.N1d129895.0.17fb6f01447.N7ee0</con2:id>
+                                                <con4:expr>
+                                                    <con2:xqueryText>"Y"</con2:xqueryText>
+                                                </con4:expr>
+                                            </con4:assign>
+                                        </con4:actions>
+                                    </con4:case>
+                                    <con4:default/>
+                                </con4:ifThenElse>
+                            </con4:actions>
+                        </con4:case>
+                        <con4:default/>
+                    </con4:ifThenElse>
+                    <con2:assign varName="info" xmlns:con1="http://www.bea.com/wli/sb/stages/config" xmlns:con2="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con4:id xmlns:con4="http://www.bea.com/wli/sb/stages/config">_ActionId-N3f57c7ff.N162323d8.0.17ed7c641fa.N7f92</con4:id>
+                        <con2:expr>
+                            <con1:xqueryText xmlns:con4="http://www.bea.com/wli/sb/stages/config">xquWq:logMessage($name, $RqUID, "NORMAL", "Received request message", $body)</con1:xqueryText>
+                        </con2:expr>
+                    </con2:assign>
+                </con:actions>
+            </con:stage>
+            <con:stage id="_StageId-N3f57c7ff.N70b1b32b.0.17f010eb259.N8000" name="routing logic">
+                <con:context/>
+                <con:actions>
+                    <con3:assign varName="TrxType3Digit">
+                        <con1:id>_ActionId-N3f57c7ff.N2a959aa1.0.17fd011750c.N7f59</con1:id>
+                        <con3:expr>
+                            <con1:xqueryText>fn:substring($TrxType, 17, 3)</con1:xqueryText>
+                        </con3:expr>
+                    </con3:assign>
+                    <con3:javaScript>
+                        <con1:id>_ActionId-a95013b.N55abd7a8.0.19b2033e9fb.N7fb0</con1:id>
+                        <con3:resource ref="CBSIncomingGatewayFromBIFAST/Resources/Routing"/>
+                    </con3:javaScript>
+                    <con3:ifThenElse>
+                        <con1:id>_ActionId-N3f57c7ff.N70b1b32b.0.17f010eb259.N7ff9</con1:id>
+                        <con3:case id="_BranchId-N3f57c7ff.N70b1b32b.0.17f010eb259.N7ff8">
+                            <con3:condition>
+                                <con1:xqueryText>$TrxType3Digit = "510" and $MsgType = "pacs.008.001.08"</con1:xqueryText>
+                            </con3:condition>
+                            <con3:actions>
+                                <con3:assign varName="routeDestination">
+                                    <con1:id>_ActionId-N3f57c7ff.N70b1b32b.0.17f010eb259.N7ff5</con1:id>
+                                    <con3:expr>
+                                        <con:xqueryText xmlns:con="http://www.bea.com/wli/sb/stages/config">$BackupURL</con:xqueryText>
+                                    </con3:expr>
+                                </con3:assign>
+                                <con4:assign varName="info" xmlns:con2="http://www.bea.com/wli/sb/stages/transform/config" xmlns:con3="http://www.bea.com/wli/sb/stages/routing/config" xmlns:con4="http://www.bea.com/wli/sb/stages/transform/config">
+                                    <con1:id>_ActionId-N3f57c7ff.N70b1b32b.0.17f010eb259.N7f1c</con1:id>
+                                    <con2:expr>
+                                        <con1:xqueryText>xquWq:logMessage($name, $RqUID, "NORMAL", "Account Inquiry", &lt;xml>{$routeDestination}&lt;/xml>)</con1:xqueryText>
+                                    </con2:expr>
+                                </con4:assign>
+                            </con3:actions>
+                        </con3:case>
+                        <con3:case id="_BranchId-N3f57c7ff.N70b1b32b.0.17f010eb259.N7ff3">
+                            <con3:condition>
+                                <con1:xqueryText>$TrxType3Digit = "010" and $MsgType = "pacs.008.001.08"</con1:xqueryText>
+                            </con3:condition>
+                            <con3:actions>
+                                <con3:assign varName="routeDestination">
+                                    <con1:id>_ActionId-N3f57c7ff.N70b1b32b.0.17f010eb259.N7fbf</con1:id>
+                                    <con3:expr>
+                                        <con:xqueryText xmlns:con="http://www.bea.com/wli/sb/stages/config">$BackupURL</con:xqueryText>
+                                    </con3:expr>
+                                </con3:assign>
+                                <con4:assign varName="info" xmlns:con2="http://www.bea.com/wli/sb/stages/transform/config" xmlns:con3="http://www.bea.com/wli/sb/stages/routing/config" xmlns:con4="http://www.bea.com/wli/sb/stages/transform/config">
+                                    <con1:id>_ActionId-N3f57c7ff.N2a959aa1.0.17fd011750c.N7f53</con1:id>
+                                    <con2:expr>
+                                        <con1:xqueryText>xquWq:logMessage($name, $RqUID, "NORMAL", "Credit Transfer", &lt;xml>{$routeDestination}&lt;/xml>)</con1:xqueryText>
+                                    </con2:expr>
+                                </con4:assign>
+                            </con3:actions>
+                        </con3:case>
+                        <con3:case id="_BranchId-N3f57c7ff.N45c04e90.0.17f93650da1.N7fff">
+                            <con3:condition>
+                                <con1:xqueryText>$TrxType3Digit = "011" and $MsgType = "pacs.008.001.08"</con1:xqueryText>
+                            </con3:condition>
+                            <con3:actions>
+                                <con3:assign varName="routeDestination">
+                                    <con1:id>_ActionId-N3f57c7ff.N45c04e90.0.17f93650da1.N7fca</con1:id>
+                                    <con3:expr>
+                                        <con:xqueryText xmlns:con="http://www.bea.com/wli/sb/stages/config">$BackupURL</con:xqueryText>
+                                    </con3:expr>
+                                </con3:assign>
+                                <con4:assign varName="info" xmlns:con2="http://www.bea.com/wli/sb/stages/transform/config" xmlns:con3="http://www.bea.com/wli/sb/stages/routing/config" xmlns:con4="http://www.bea.com/wli/sb/stages/transform/config">
+                                    <con1:comment>tes</con1:comment>
+                                    <con1:id>_ActionId-N3f57c7ff.N2a959aa1.0.17fd011750c.N7f50</con1:id>
+                                    <con2:expr>
+                                        <con1:xqueryText>xquWq:logMessage($name, $RqUID, "NORMAL", "Reverse Credit Transfer", &lt;xml>{$routeDestination}&lt;/xml>)</con1:xqueryText>
+                                    </con2:expr>
+                                </con4:assign>
+                            </con3:actions>
+                        </con3:case>
+                        <con3:case id="_BranchId-N3f57c7ff.N70b1b32b.0.17f010eb259.N7fbd">
+                            <con3:condition>
+                                <con1:xqueryText>$TrxType3Digit = "010" and $MsgType = "pacs.002.001.10"</con1:xqueryText>
+                            </con3:condition>
+                            <con3:actions>
+                                <con3:assign varName="routeDestination">
+                                    <con1:id>_ActionId-N3f57c7ff.N70b1b32b.0.17f010eb259.N7f89</con1:id>
+                                    <con3:expr>
+                                        <con1:xqueryText>"BIFASTCreditTransferSettlement/Services/BIFASTCreditTransferSettlementPS"</con1:xqueryText>
+                                    </con3:expr>
+                                </con3:assign>
+                                <con4:assign varName="info" xmlns:con2="http://www.bea.com/wli/sb/stages/transform/config" xmlns:con3="http://www.bea.com/wli/sb/stages/routing/config" xmlns:con4="http://www.bea.com/wli/sb/stages/transform/config">
+                                    <con1:id>_ActionId-N3f57c7ff.N2a959aa1.0.17fd011750c.N7f4d</con1:id>
+                                    <con2:expr>
+                                        <con1:xqueryText>xquWq:logMessage($name, $RqUID, "NORMAL", "Settlement Credit Transfer", &lt;xml>{$routeDestination}&lt;/xml>)</con1:xqueryText>
+                                    </con2:expr>
+                                </con4:assign>
+                            </con3:actions>
+                        </con3:case>
+                        <con3:case id="_BranchId-N3f57c7ff.N2a959aa1.0.17fd011750c.N7f90">
+                            <con3:condition>
+                                <con1:xqueryText>$TrxType3Digit = "011" and $MsgType = "pacs.002.001.10"</con1:xqueryText>
+                            </con3:condition>
+                            <con3:actions>
+                                <con3:assign varName="routeDestination">
+                                    <con1:id>_ActionId-N3f57c7ff.N2a959aa1.0.17fd011750c.N7f5c</con1:id>
+                                    <con3:expr>
+                                        <con1:xqueryText>"BIFASTCreditTransferSettlement/Services/BIFASTCreditTransferSettlementPS"</con1:xqueryText>
+                                    </con3:expr>
+                                </con3:assign>
+                                <con4:assign varName="info" xmlns:con2="http://www.bea.com/wli/sb/stages/transform/config" xmlns:con3="http://www.bea.com/wli/sb/stages/routing/config" xmlns:con4="http://www.bea.com/wli/sb/stages/transform/config">
+                                    <con1:id>_ActionId-N3f57c7ff.N2a959aa1.0.17fd011750c.N7f4a</con1:id>
+                                    <con2:expr>
+                                        <con1:xqueryText>xquWq:logMessage($name, $RqUID, "NORMAL", "Settlement Reverse Credit Transfer", &lt;xml>{$routeDestination}&lt;/xml>)</con1:xqueryText>
+                                    </con2:expr>
+                                </con4:assign>
+                            </con3:actions>
+                        </con3:case>
+                        <con3:case id="_BranchId-N3f57c7ff.N1d129895.0.17fb6f01447.N7ede">
+                            <con3:condition>
+                                <con1:xqueryText>$isNotif = "Y"</con1:xqueryText>
+                            </con3:condition>
+                            <con3:actions>
+                                <con3:Error>
+                                    <con1:id>_ActionId-N3f57c7ff.N70b1b32b.0.17f010eb259.N7f84</con1:id>
+                                    <con3:errCode>OSB-00200</con3:errCode>
+                                    <con3:message>Notification message</con3:message>
+                                </con3:Error>
+                            </con3:actions>
+                        </con3:case>
+                        <con3:case id="_BranchId-N3f57c7ff.N70b1b32b.0.17f010eb259.N7f87">
+                            <con3:condition>
+                                <con1:xqueryText>fn:substring($TrxType, 17, 3) = "000" and $MsgType = "pacs.002.001.01"</con1:xqueryText>
+                            </con3:condition>
+                            <con3:actions>
+                                <con3:Error>
+                                    <con1:id>_ActionId-N3f57c7ff.N1d129895.0.17fb6f01447.N7ea9</con1:id>
+                                    <con3:errCode>OSB-00200</con3:errCode>
+                                    <con3:message>Others message</con3:message>
+                                </con3:Error>
+                            </con3:actions>
+                        </con3:case>
+                        <con3:default>
+                            <con3:Error>
+                                <con1:id>_ActionId-N3f57c7ff.N70b1b32b.0.17f010eb259.N7f50</con1:id>
+                                <con3:errCode>OSB-00200</con3:errCode>
+                                <con3:message>Unknown message</con3:message>
+                            </con3:Error>
+                        </con3:default>
+                    </con3:ifThenElse>
+                </con:actions>
+            </con:stage>
+        </con:pipeline>
+        <con:pipeline type="error" name="error-N3f57c7ff.N162323d8.0.17ed7c641fa.N7e5b">
+            <con:stage id="_StageId-N3f57c7ff.N162323d8.0.17ed7c641fa.N7dee" name="Error Handling In Pipeline" xmlns:con1="http://www.bea.com/wli/sb/stages/transform/config" xmlns:con2="http://www.bea.com/wli/sb/stages/config" xmlns:con3="http://www.bea.com/wli/sb/stages/routing/config">
+                <con:context/>
+                <con:actions>
+                    <con1:javaScript xmlns:con3="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id>_ActionId-N3f57c7ff.N162323d8.0.17ed7c641fa.N7ded</con2:id>
+                        <con3:script>XpathLogger.logMsgWithLogKeyV2(process.name, process.RqUID, "ERROR", "fault = " + process.fault , null)
+// construct timestamp for response
+var $currentDateTime = new Date();
+var $rsTimestamp = new String(DateUtil.currentLocalTime());
+
+/*
+process.body = {
+    "RsHdr" : {
+      "MsgType" : process.rqHdr.MsgType,
+      "ClientID" : process.rqHdr.ClientID,
+      "RqUID" : process.rqHdr.RqID,
+      "RsTimestamp" : $rsTimestamp,
+      "Status" : 100,
+      "StatusDesc" : process.fault.ctx::reason
+    }
+}
+*/</con3:script>
+                        <con1:timeout>5</con1:timeout>
+                    </con1:javaScript>
+                    <con1:javaScript xmlns:con4="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id>_ActionId-N3f57c7ff.N162323d8.0.17ed7c641fa.N7dec</con2:id>
+                        <con2:locked>true</con2:locked>
+                        <con4:script>var endTime = new Date().getTime();
+var elapseTime = endTime - process.startTime;
+
+XpathLogger.logMsgWithLogKeyV2(process.name, process.RqUID, "JOURNAL", "|"+ process.name +"|" + elapseTime + "|" + "200" + "|" + "General Data Error" + "|" + process.fault.ctx::errorCode + "|" + process.fault.ctx::reason + "|XML|" + process.MsgType + "|1" , null);</con4:script>
+                        <con1:timeout>5</con1:timeout>
+                    </con1:javaScript>
+                    <con2:reply>
+                        <con2:id>_ActionId-N3f57c7ff.N162323d8.0.17ed7c641fa.N7deb</con2:id>
+                    </con2:reply>
+                </con:actions>
+            </con:stage>
+        </con:pipeline>
+        <con:pipeline type="response" name="response-N3f57c7ff.N162323d8.0.17ed7c641fa.N7fcc">
+            <con:stage id="_StageId-N3f57c7ff.N162323d8.0.17ed7c641fa.N7ec7" name="Response" xmlns:con1="http://www.bea.com/wli/sb/stages/transform/config" xmlns:con2="http://www.bea.com/wli/sb/stages/config" xmlns:con3="http://www.bea.com/wli/sb/stages/routing/config">
+                <con:context/>
+                <con:actions>
+                    <con2:assign varName="info" xmlns:con1="http://www.bea.com/wli/sb/stages/config" xmlns:con2="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con4:id xmlns:con4="http://www.bea.com/wli/sb/stages/config">_ActionId-N3f57c7ff.N162323d8.0.17ed7c641fa.N7ec6</con4:id>
+                        <con2:expr>
+                            <con1:xqueryText xmlns:con4="http://www.bea.com/wli/sb/stages/config">xquWq:logMessage($name, $RqUID, "NORMAL", "Return response message", $body)</con1:xqueryText>
+                        </con2:expr>
+                    </con2:assign>
+                    <con1:javaScript xmlns:con4="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id>_ActionId-N3f57c7ff.N162323d8.0.17ed7c641fa.N7ec5</con2:id>
+                        <con2:locked>true</con2:locked>
+                        <con4:script>var endTime = new Date().getTime();
+var elapseTime = endTime - process.startTime;
+
+XpathLogger.logMsgWithLogKeyV2(process.name, process.RqUID, "JOURNAL", "|"+ process.name +"|" + elapseTime + "|" + "0" + "|" + "Success" + "|" + "S" + "|" + "Success" + "|XML|" + process.RefID + "|1" , null);</con4:script>
+                        <con1:timeout>5</con1:timeout>
+                    </con1:javaScript>
+                </con:actions>
+            </con:stage>
+        </con:pipeline>
+        <con:flow>
+            <con:pipeline-node name="Pipeline Pair Node1">
+                <con:request>request-N3f57c7ff.N162323d8.0.17ed7c641fa.N7fcd</con:request>
+                <con:response>response-N3f57c7ff.N162323d8.0.17ed7c641fa.N7fcc</con:response>
+            </con:pipeline-node>
+            <con:route-node name="RouteNode1">
+                <con:context/>
+                <con:actions>
+                    <con2:dynamic-route>
+                        <con1:id>_ActionId-aaca105.3effeea9.1.19b2fac7dc5.N8000</con1:id>
+                        <con2:service>
+                            <con:xqueryText xmlns:con="http://www.bea.com/wli/sb/stages/config">&lt;ctx:route>
+  &lt;ctx:service isProxy='true'>{$routeDestination}&lt;/ctx:service>
+&lt;/ctx:route></con:xqueryText>
+                        </con2:service>
+                        <con2:outboundTransform/>
+                        <con2:responseTransform/>
+                    </con2:dynamic-route>
+                </con:actions>
+            </con:route-node>
+        </con:flow>
+    </con:router>
+</con:pipelineEntry>

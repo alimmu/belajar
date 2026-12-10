@@ -1,0 +1,715 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:pipelineEntry xmlns:con="http://www.bea.com/wli/sb/pipeline/config" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:con1="http://www.bea.com/wli/sb/stages/transform/config" xmlns:con2="http://www.bea.com/wli/sb/stages/config">
+    <con:coreEntry>
+        <con:binding type="Native REST" xsi:type="con:NativeRestBindingType"/>
+        <con:xqConfiguration>
+            <con:snippetVersion>1.0</con:snippetVersion>
+        </con:xqConfiguration>
+    </con:coreEntry>
+    <con:router errorHandler="error-a950142.N628a67da.0.19d3bfe6ec5.N7825">
+        <con:pipeline type="request" name="request-a950142.N628a67da.0.19d3bfe6ec5.N7e92">
+            <con:stage id="_StageId-a950142.N628a67da.0.19d3bfe6ec5.N7df5" name="Init" xmlns:con1="http://www.bea.com/wli/sb/stages/routing/config" xmlns:con3="http://www.bea.com/wli/sb/stages/transform/config">
+                <con:context/>
+                <con:actions>
+                    <con3:javaScript>
+                        <con2:id>_ActionId-a950142.N628a67da.0.19d3bfe6ec5.N7df4</con2:id>
+                        <con3:script>process.name = "AckBISILKToCOS";
+process.RqUID = process.body.RqHdr.RqUID;
+process.MsgType = process.body.RqHdr.MsgType;
+process.ClientID = process.body.RqHdr.ClientID;
+process.RqTimestamp = process.body.RqHdr.RqTimestamp;
+
+var currentTime = new Date();
+process.startTime = currentTime.getTime();
+
+//body
+process.timestamp = process.body.timestamp;
+process.sender = process.body.sender;
+process.receiver = process.body.receiver;
+process.secretCode = process.body.secretCode;
+process.status = process.body.status;
+process.code = process.body.code;
+process.message = process.body.message;</con3:script>
+                    </con3:javaScript>
+                    <con1:javaScript xmlns:con1="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id>_ActionId-a950142.N6f85380d.0.19ed8912695.N7ffb</con2:id>
+                        <con1:script>process.ackNack =
+    (process.status &amp;&amp; process.status.toUpperCase() == "SUCCESS")
+        ? "ACK"
+        : "NACK";</con1:script>
+                    </con1:javaScript>
+                    <con3:assign varName="info">
+                        <con2:id>_ActionId-a950142.N628a67da.0.19d3bfe6ec5.N7df3</con2:id>
+                        <con3:expr>
+                            <con2:xqueryText>xquWq:logMessage($name,$RqUID,"NORMAL","Receive request ACK/NACK from BISILK",$body)</con2:xqueryText>
+                        </con3:expr>
+                    </con3:assign>
+                    <con4:ifThenElse xmlns:con1="http://www.bea.com/wli/sb/stages/transform/config" xmlns:con3="http://www.bea.com/wli/sb/stages/routing/config" xmlns:con4="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N7ad6</con2:id>
+                        <con1:case id="_BranchId-a950142.N4569f63a.0.19e4acd3f6d.N7ad5">
+                            <con1:condition>
+                                <con2:javaScriptText>!process.RqUID</con2:javaScriptText>
+                            </con1:condition>
+                            <con1:actions>
+                                <con1:javaScript>
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N7ad4</con2:id>
+                                    <con1:script>process.statusCode = 202;
+process.statusDesc = "RqUID is Required";</con1:script>
+                                </con1:javaScript>
+                                <con1:assign varName="logInfo">
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N7ad3</con2:id>
+                                    <con1:expr>
+                                        <con2:xqueryText>xquWq:logMessage($name, $RqUID, "ERROR", "Invalid Request Message", &lt;body/>)</con2:xqueryText>
+                                    </con1:expr>
+                                </con1:assign>
+                                <con1:Error>
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N7ad2</con2:id>
+                                    <con1:errCode>202</con1:errCode>
+                                    <con1:message>RqUID is Required</con1:message>
+                                </con1:Error>
+                            </con1:actions>
+                        </con1:case>
+                        <con1:case id="_BranchId-a950142.N4569f63a.0.19e4acd3f6d.N7ad1">
+                            <con1:condition>
+                                <con2:javaScriptText>!process.ClientID</con2:javaScriptText>
+                            </con1:condition>
+                            <con1:actions>
+                                <con1:javaScript>
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N7ad0</con2:id>
+                                    <con1:script>process.statusCode = 208;
+process.statusDesc = "ClientID is Required";</con1:script>
+                                </con1:javaScript>
+                                <con1:assign varName="logInfo">
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N7acf</con2:id>
+                                    <con1:expr>
+                                        <con2:xqueryText>xquWq:logMessage($name, $RqUID, "ERROR", "Invalid Request Message", &lt;body/>)</con2:xqueryText>
+                                    </con1:expr>
+                                </con1:assign>
+                                <con1:Error>
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N7ace</con2:id>
+                                    <con1:errCode>208</con1:errCode>
+                                    <con1:message>ClientID is Required</con1:message>
+                                </con1:Error>
+                            </con1:actions>
+                        </con1:case>
+                        <con4:case id="_BranchId-a950142.N4569f63a.0.19e4acd3f6d.N7a93">
+                            <con4:condition>
+                                <con2:javaScriptText>process.ClientID !== "COSCMC" &amp;&amp; process.ClientID !== "COSMCD"</con2:javaScriptText>
+                            </con4:condition>
+                            <con4:actions>
+                                <con4:javaScript>
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N79f6</con2:id>
+                                    <con4:script>process.statusCode = 208;
+process.statusDesc = "Invalid ClientID";</con4:script>
+                                </con4:javaScript>
+                                <con4:assign varName="logInfo">
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N7a2a</con2:id>
+                                    <con1:expr>
+                                        <con2:xqueryText>xquWq:logMessage($name, $RqUID, "ERROR", "Invalid Request Message", &lt;body/>)</con2:xqueryText>
+                                    </con1:expr>
+                                </con4:assign>
+                                <con4:Error>
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N7a5f</con2:id>
+                                    <con1:errCode>208</con1:errCode>
+                                    <con1:message>Invalid ClientID</con1:message>
+                                </con4:Error>
+                            </con4:actions>
+                        </con4:case>
+                        <con4:case id="_BranchId-a950142.N3b214e8d.0.19ed2db3c4c.N7f53">
+                            <con1:condition>
+                                <con2:javaScriptText>!process.MsgType</con2:javaScriptText>
+                            </con1:condition>
+                            <con1:actions>
+                                <con1:javaScript>
+                                    <con2:id>_ActionId-a950142.N3b214e8d.0.19ed2db3c4c.N7f52</con2:id>
+                                    <con4:script>process.statusCode = 203;
+process.statusDesc = "MsgType is Required";</con4:script>
+                                </con1:javaScript>
+                                <con1:assign varName="logInfo">
+                                    <con2:id>_ActionId-a950142.N3b214e8d.0.19ed2db3c4c.N7f51</con2:id>
+                                    <con1:expr>
+                                        <con2:xqueryText>xquWq:logMessage($name, $RqUID, "ERROR", "Invalid Request Message", &lt;body/>)</con2:xqueryText>
+                                    </con1:expr>
+                                </con1:assign>
+                                <con1:Error>
+                                    <con2:id>_ActionId-a950142.N3b214e8d.0.19ed2db3c4c.N7f50</con2:id>
+                                    <con1:errCode>203</con1:errCode>
+                                    <con1:message>MsgType is Required</con1:message>
+                                </con1:Error>
+                            </con1:actions>
+                        </con4:case>
+                        <con1:case id="_BranchId-a950142.N4569f63a.0.19e4acd3f6d.N7acd">
+                            <con1:condition>
+                                <con2:javaScriptText>process.MsgType !== "cosResultUpdate"</con2:javaScriptText>
+                            </con1:condition>
+                            <con1:actions>
+                                <con1:javaScript>
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N7acc</con2:id>
+                                    <con1:script>process.statusCode = 203;
+process.statusDesc = "Unsupported MsgType";</con1:script>
+                                </con1:javaScript>
+                                <con1:assign varName="logInfo">
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N7acb</con2:id>
+                                    <con1:expr>
+                                        <con2:xqueryText>xquWq:logMessage($name, $RqUID, "ERROR", "Invalid Request Message", &lt;body/>)</con2:xqueryText>
+                                    </con1:expr>
+                                </con1:assign>
+                                <con1:Error>
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N7aca</con2:id>
+                                    <con1:errCode>203</con1:errCode>
+                                    <con1:message>Unsupported MsgType</con1:message>
+                                </con1:Error>
+                            </con1:actions>
+                        </con1:case>
+                        <con1:case id="_BranchId-a950142.N4569f63a.0.19e4acd3f6d.N7ac9">
+                            <con1:condition>
+                                <con2:javaScriptText>process.RqTimestamp == undefined</con2:javaScriptText>
+                            </con1:condition>
+                            <con1:actions>
+                                <con1:javaScript>
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N7ac8</con2:id>
+                                    <con1:script>process.statusCode = 207;
+process.statusDesc = "RqTimestamp is Required";</con1:script>
+                                </con1:javaScript>
+                                <con1:assign varName="logInfo">
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N7ac7</con2:id>
+                                    <con1:expr>
+                                        <con2:xqueryText>xquWq:logMessage($name, $RqUID, "ERROR", "Invalid Request Message", &lt;body/>)</con2:xqueryText>
+                                    </con1:expr>
+                                </con1:assign>
+                                <con1:Error>
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N7ac6</con2:id>
+                                    <con1:errCode>207</con1:errCode>
+                                    <con1:message>RqTimestamp is Required</con1:message>
+                                </con1:Error>
+                            </con1:actions>
+                        </con1:case>
+                        <con1:default/>
+                    </con4:ifThenElse>
+                </con:actions>
+            </con:stage>
+            <con:stage id="_StageId-a950142.N628a67da.0.19d3bfe6ec5.N7d90" name="Validate">
+                <con:context/>
+                <con:actions>
+                    <con1:ifThenElse xmlns:con3="http://www.bea.com/wli/sb/stages/routing/config">
+                        <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N7934</con2:id>
+                        <con1:case id="_BranchId-a950142.N4569f63a.0.19e4acd3f6d.N7933">
+                            <con1:condition>
+                                <con2:javaScriptText>!process.secretCode</con2:javaScriptText>
+                            </con1:condition>
+                            <con1:actions>
+                                <con1:javaScript>
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N7932</con2:id>
+                                    <con1:script>process.statusCode = 204;
+process.statusDesc = "Missing secretCode";</con1:script>
+                                </con1:javaScript>
+                                <con1:assign varName="logInfo">
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N7931</con2:id>
+                                    <con1:expr>
+                                        <con2:xqueryText>xquWq:logMessage($name, $RqUID, "ERROR", "Invalid Request Message", &lt;body/>)</con2:xqueryText>
+                                    </con1:expr>
+                                </con1:assign>
+                                <con1:Error>
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N7930</con2:id>
+                                    <con1:errCode>204</con1:errCode>
+                                    <con1:message>Missing secretCode</con1:message>
+                                </con1:Error>
+                            </con1:actions>
+                        </con1:case>
+                        <con1:default>
+                            <con1:assign varName="logInfo">
+                                <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N792b</con2:id>
+                                <con1:expr>
+                                    <con2:xqueryText>xquWq:logMessage($name, $RqUID, "NORMAL", "Valid Request Message", &lt;body/>)</con2:xqueryText>
+                                </con1:expr>
+                            </con1:assign>
+                        </con1:default>
+                    </con1:ifThenElse>
+                    <con1:javaScript xmlns:con3="http://www.bea.com/wli/sb/stages/routing/config">
+                        <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N77a0</con2:id>
+                        <con1:script>if (process.ClientID.toUpperCase() === "COSCMC") {
+    process.cacheToken = "Token SPU";
+} else if (process.ClientID.toUpperCase() === "COSMCD") {
+    process.cacheToken = "Token DKU";
+}
+
+process.reqCache = {
+    RqHdr: {
+        RqUID: process.cacheToken
+    }
+};</con1:script>
+                    </con1:javaScript>
+                    <con1:wsCallout xmlns:con3="http://www.bea.com/wli/sb/stages/routing/config">
+                        <con2:id>_ActionId-a950142.38a15c44.0.19df29d92f5.N7a4d</con2:id>
+                        <con1:service ref="AckBISILKToCOS/Services/CommonCacheBS" xsi:type="ref:BusinessServiceRef" xmlns:ref="http://www.bea.com/wli/sb/reference"/>
+                        <con1:request>
+                            <con1:payload wrapped="false">reqCache</con1:payload>
+                        </con1:request>
+                        <con1:response>
+                            <con1:payload wrapped="false">resCache</con1:payload>
+                        </con1:response>
+                        <con1:requestTransform>
+                            <con1:routing-options>
+                                <con2:id>_ActionId-a950142.38a15c44.0.19df29d92f5.N7a4c</con2:id>
+                                <con1:restOptions>
+                                    <con1:verb>POST</con1:verb>
+                                    <con1:accept>application/json</con1:accept>
+                                </con1:restOptions>
+                            </con1:routing-options>
+                        </con1:requestTransform>
+                        <con1:responseTransform>
+                            <con1:javaScript>
+                                <con2:id>_ActionId-a950142.38a15c44.0.19df29d92f5.N7a4b</con2:id>
+                                <con1:script>process.token = process.resCache.Token;</con1:script>
+                            </con1:javaScript>
+                        </con1:responseTransform>
+                    </con1:wsCallout>
+                    <con1:ifThenElse xmlns:con3="http://www.bea.com/wli/sb/stages/routing/config">
+                        <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N75f2</con2:id>
+                        <con1:case id="_BranchId-a950142.N4569f63a.0.19e4acd3f6d.N75f1">
+                            <con1:condition>
+                                <con2:javaScriptText>!process.token || process.token.length === 0</con2:javaScriptText>
+                            </con1:condition>
+                            <con1:actions>
+                                <con1:javaScript>
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N75f0</con2:id>
+                                    <con1:script>process.statusCode = 210;
+process.statusDesc = "Internal Mapping Error";</con1:script>
+                                </con1:javaScript>
+                                <con1:assign varName="logInfo">
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N75ef</con2:id>
+                                    <con1:expr>
+                                        <con2:xqueryText>xquWq:logMessage($name, $RqUID, "ERROR", "Invalid Token Auth", &lt;body/>)</con2:xqueryText>
+                                    </con1:expr>
+                                </con1:assign>
+                                <con1:Error>
+                                    <con2:id>_ActionId-a950142.N4569f63a.0.19e4acd3f6d.N75ee</con2:id>
+                                    <con1:errCode>210</con1:errCode>
+                                    <con1:message>Internal Mapping Error</con1:message>
+                                </con1:Error>
+                            </con1:actions>
+                        </con1:case>
+                        <con1:default/>
+                    </con1:ifThenElse>
+                    <con1:javaScript>
+                        <con2:id>_ActionId-a950142.N45843b01.0.1a06cf0d953.N7ffe</con2:id>
+                        <con1:script>process.rqCacheTime = {
+    "RqHdr": {
+        "RqUID": process.secretCode
+    }
+};</con1:script>
+                    </con1:javaScript>
+                    <con1:wsCallout>
+                        <con2:id>_ActionId-a950142.N45843b01.0.1a06cf0d953.N7ffb</con2:id>
+                        <con1:service ref="AckBISILKToCOS/Services/CommonCacheBS" xsi:type="ref:BusinessServiceRef" xmlns:ref="http://www.bea.com/wli/sb/reference"/>
+                        <con1:request>
+                            <con1:payload wrapped="false">rqCacheTime</con1:payload>
+                        </con1:request>
+                        <con1:response>
+                            <con1:payload wrapped="false">rsCacheTime</con1:payload>
+                        </con1:response>
+                        <con1:requestTransform>
+                            <con1:routing-options>
+                                <con2:id>_ActionId-a950142.N45843b01.0.1a06cf0d953.N7ff8</con2:id>
+                                <con1:restOptions>
+                                    <con1:verb>POST</con1:verb>
+                                    <con1:accept>application/json</con1:accept>
+                                </con1:restOptions>
+                            </con1:routing-options>
+                        </con1:requestTransform>
+                        <con1:responseTransform>
+                            <con1:javaScript>
+                                <con2:id>_ActionId-a950142.N45843b01.0.1a06cf0d953.N7ff5</con2:id>
+                                <con1:script>process.planElapsed = process.rsCacheTime.time;</con1:script>
+                            </con1:javaScript>
+                        </con1:responseTransform>
+                    </con1:wsCallout>
+                </con:actions>
+            </con:stage>
+            <con:stage id="_StageId-a950142.N628a67da.0.19d3bfe6ec5.N7d8f" name="Process">
+                <con:context/>
+                <con:actions>
+                    <con1:javaScript>
+                        <con2:id>_ActionId-a950142.N628a67da.0.19d3bfe6ec5.N76bb</con2:id>
+                        <con1:script>var d = new Date();
+process.currentTime = d.getUTCFullYear() + '-' +
+    ('0' + (d.getUTCMonth()+1)).slice(-2) + '-' +
+    ('0' + d.getUTCDate()).slice(-2) + 'T' +
+    ('0' + d.getUTCHours()).slice(-2) + ':' +
+    ('0' + d.getUTCMinutes()).slice(-2) + ':' +
+    ('0' + d.getUTCSeconds()).slice(-2) + 'Z';
+    
+process.body = {
+    "RqHdr": {
+        "ClientID": process.ClientID,
+        "MsgType": process.MsgType,
+        "RqTimestamp": process.currentTime,
+        "RqUID": process.RqUID
+    },
+	"timestamp": process.currentTime,
+	"sender": process.sender,
+    "receiver": process.receiver,
+    "secretCode": process.secretCode,
+    "status": process.status,
+    "code": process.code,
+    "message": process.message
+}</con1:script>
+                    </con1:javaScript>
+                </con:actions>
+            </con:stage>
+        </con:pipeline>
+        <con:pipeline type="response" name="response-a950142.N628a67da.0.19d3bfe6ec5.N7e91">
+            <con:stage id="_StageId-a950142.N628a67da.0.19d3bfe6ec5.N7d29" name="Response" xmlns:con1="http://www.bea.com/wli/sb/stages/routing/config" xmlns:con3="http://www.bea.com/wli/sb/stages/transform/config">
+                <con:context/>
+                <con:actions>
+                    <con3:javaScript>
+                        <con2:id>_ActionId-a950121.N17cfa136.0.19d66bcf89a.N7edc</con2:id>
+                        <con3:script>process.code = process.body.code;
+process.message = process.body.message;
+process.status = process.body.status;
+
+var d = new Date();
+var currentTime = d.getUTCFullYear() + '-' +
+    ('0' + (d.getUTCMonth()+1)).slice(-2) + '-' +
+    ('0' + d.getUTCDate()).slice(-2) + 'T' +
+    ('0' + d.getUTCHours()).slice(-2) + ':' +
+    ('0' + d.getUTCMinutes()).slice(-2) + ':' +
+    ('0' + d.getUTCSeconds()).slice(-2) + 'Z';
+
+process.body = {
+    "RsHdr": {
+        "ClientID": process.ClientID,
+        "MsgType": "cosResultUpdate",
+        "RqUID": process.RqUID,
+        "RsTimestamp": currentTime
+    },
+    "code": process.code,
+    "message": process.message,
+    "status": process.status
+}</con3:script>
+                    </con3:javaScript>
+                    <con4:assign varName="logInfo" xmlns:con1="http://www.bea.com/wli/sb/stages/transform/config" xmlns:con3="http://www.bea.com/wli/sb/stages/routing/config" xmlns:con4="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id>_ActionId-a950121.N17cfa136.0.19d66bcf89a.N7ed9</con2:id>
+                        <con1:expr>
+                            <con2:xqueryText>xquWq:logMessage($name, $RqUID, "NORMAL", "Return Response To BISILK", $body)</con2:xqueryText>
+                        </con1:expr>
+                    </con4:assign>
+                    <con3:javaScript>
+                        <con2:id>_ActionId-a950142.N628a67da.0.19d3bfe6ec5.N7d28</con2:id>
+                        <con3:script>var endTime = new Date().getTime();
+var elapseTime = endTime - process.startTime;
+process.pelapseTime = endTime - process.planElapsed;
+
+function formatDuration(ms) {
+  var hours = Math.floor(ms / 3600000);
+  var minutes = Math.floor((ms % 3600000) / 60000);
+  var seconds = Math.floor((ms % 60000) / 1000);
+
+  return ("00"+hours).substr(-2,2) +":" + 
+         ("00"+minutes).substr(-2,2)+":"+
+         ("00"+seconds).substr(-2,2);
+};
+process.globalElapse = formatDuration(process.pelapseTime);
+
+process.statussoa = "0";
+process.statusdescsoa = "Success";
+process.statusbackend = "0";
+process.statusdescbackend = "Success";
+
+if (process.code) {
+
+    process.statusbackend = process.code;
+    process.statusdescbackend = process.message || "Success";
+
+    if (process.status != "SUCCESS") {
+        process.statussoa = "200";
+        process.statusdescsoa = "General Data Error";
+    }
+}
+
+process.RefID = process.secretCode;
+
+XpathLogger.logMsgWithLogKeyV2(process.name, process.RqUID, "JOURNAL", 
+"|AckBISILKToCOS|" + elapseTime + "|" + process.statussoa + "|" + process.statusdescsoa + "|" + process.statusbackend + "|" + process.statusdescbackend + " " + process.ackNack + "|" + "JSON" + "|" + process.RefID + "|1" + "|" + process.MsgType + "|" + process.globalElapse + "|10" , null)</con3:script>
+                    </con3:javaScript>
+                </con:actions>
+            </con:stage>
+        </con:pipeline>
+        <con:pipeline type="error" name="error-a950142.N628a67da.0.19d3bfe6ec5.N7825">
+            <con:stage id="_StageId-N53ebd9b4.N24b97ca5.0.19d9a63d2a5.N7f67" name="Pipeline Error Handle" xmlns:con1="http://www.bea.com/wli/sb/stages/routing/config" xmlns:con3="http://www.bea.com/wli/sb/stages/transform/config">
+                <con:context/>
+                <con:actions>
+                    <con3:assign varName="info">
+                        <con2:id>_ActionId-N53ebd9b4.N24b97ca5.0.19d9a63d2a5.N7f66</con2:id>
+                        <con3:expr>
+                            <con2:xqueryText>xquWq:logMessage($name, $RqUID, "ERROR", fn:concat($fault/ctx:errorCode, $fault/ctx:reason, $fault/ctx:location), $body)</con2:xqueryText>
+                        </con3:expr>
+                    </con3:assign>
+                    <con3:javaScript>
+                        <con2:id>_ActionId-N53ebd9b4.N24b97ca5.0.19d9a63d2a5.N7f65</con2:id>
+                        <con3:script>var endTime = new Date().getTime();
+var elapseTime = endTime - process.startTime;
+process.pelapseTime = endTime - process.planElapsed;
+
+function formatDuration(ms) {
+  var hours = Math.floor(ms / 3600000);
+  var minutes = Math.floor((ms % 3600000) / 60000);
+  var seconds = Math.floor((ms % 60000) / 1000);
+
+  return ("00"+hours).substr(-2,2) +":" + 
+         ("00"+minutes).substr(-2,2)+":"+
+         ("00"+seconds).substr(-2,2);
+};
+process.globalElapse = formatDuration(process.pelapseTime);
+
+process.Status = 200;
+process.Reason = "General Data Error";
+
+if (process.statusCode == 205) {
+  process.Status = 201;
+  process.Reason = "Data Mapping Not Found";
+}
+
+process.ErrorCode = process.statusCode;
+process.ErrorDesc = process.statusDesc;
+
+process.rsError = {
+"RsHdr":  
+{
+"Status":   process.Status ,
+"StatusDesc":   process.Reason + ", " + process.ErrorDesc ,
+"ClientID":  	process.ClientID,
+"RqUID":  	process.RqUID	,
+"MsgType":  	process.MsgType ,
+"RsTimestamp":   process.RqTimestamp
+}
+};
+
+process.RefID = process.secretCode;
+
+XpathLogger.logMsgWithLogKeyV2(process.name, process.RqUID, "JOURNAL", "|"+ process.name +"|" + elapseTime + "|" + process.Status + "|" + process.Reason + "|" + process.ErrorCode + "|" + process.ErrorDesc + "|JSON|" + process.RefID + "|1" + "|" + process.MsgType + "|" + process.globalElapse + "|10" , null);</con3:script>
+                    </con3:javaScript>
+                    <con3:replace varName="body" contents-only="true">
+                        <con2:id>_ActionId-N3f579b9e.N4bb24a99.0.19df5ffe95e.N7ffd</con2:id>
+                        <con3:location>
+                            <con2:xpathText>.</con2:xpathText>
+                        </con3:location>
+                        <con3:expr>
+                            <con2:xqueryText>$rsError</con2:xqueryText>
+                        </con3:expr>
+                    </con3:replace>
+                    <con3:assign varName="logMessage">
+                        <con2:id>_ActionId-a950142.Nf156ba1.0.19e0ba609b6.N7ff8</con2:id>
+                        <con3:expr>
+                            <con2:xqueryText>xquWq:logMessage($name, $RqUID, "ERROR", "Return Error Response", $body)</con2:xqueryText>
+                        </con3:expr>
+                    </con3:assign>
+                    <con3:transport-headers>
+                        <con2:id>_ActionId-N3f579b9e.N4bb24a99.0.19df5ffe95e.N7ffa</con2:id>
+                        <con3:header-set>inbound-response</con3:header-set>
+                        <con3:header value="expression" name="Content-Type">
+                            <con2:xqueryText>"application/json"</con2:xqueryText>
+                        </con3:header>
+                    </con3:transport-headers>
+                    <con2:reply isError="true">
+                        <con2:id>_ActionId-N3f579b9e.N4bb24a99.0.19df5ffe95e.N7ff7</con2:id>
+                    </con2:reply>
+                </con:actions>
+            </con:stage>
+        </con:pipeline>
+        <con:pipeline type="error" name="error-a950142.N628a67da.0.19d3bfe6ec5.N77b5" xmlns:con1="http://www.bea.com/wli/sb/stages/routing/config" xmlns:con3="http://www.bea.com/wli/sb/stages/transform/config">
+            <con:stage id="_StageId-a950142.N628a67da.0.19d3bfe6ec5.N77b4" name="Routing Error Handle">
+                <con:context/>
+                <con:actions>
+                    <con3:assign varName="httpResponseCode">
+                        <con2:id>_ActionId-a950142.N628a67da.0.19d3bfe6ec5.N77b2</con2:id>
+                        <con3:expr>
+                            <con2:xqueryText>if(exists($outbound/ctx:transport/ctx:response/http:http-response-code)) then data($outbound/ctx:transport/ctx:response/http:http-response-code)
+else if (fn:contains(data($fault/ctx:reason), 'TimeoutException')) then 408
+else if (fn:contains(data($fault/ctx:reason), 'connect timed out')) then 408
+else if (fn:contains(data($fault/ctx:reason), 'java.net.ConnectException: Connection refused (Connection refused)')) then 304
+else 100</con2:xqueryText>
+                        </con3:expr>
+                    </con3:assign>
+                    <con3:javaScript>
+                        <con2:id>_ActionId-a950142.N628a67da.0.19d3bfe6ec5.N77b1</con2:id>
+                        <con3:script>var endTime = new Date().getTime();
+var elapseTime = endTime - process.startTime;
+process.pelapseTime = endTime - process.planElapsed;
+
+function formatDuration(ms) {
+  var hours = Math.floor(ms / 3600000);
+  var minutes = Math.floor((ms % 3600000) / 60000);
+  var seconds = Math.floor((ms % 60000) / 1000);
+
+  return ("00"+hours).substr(-2,2) +":" + 
+         ("00"+minutes).substr(-2,2)+":"+
+         ("00"+seconds).substr(-2,2);
+};
+process.globalElapse = formatDuration(process.pelapseTime);
+
+process.Status = 300;
+process.Reason = "Backend System Not Available";
+
+if (process.httpResponseCode == 408) {
+    process.Status = 301;
+    process.Reason = "Timeout";
+} else if (process.httpResponseCode == 404) {
+    process.Status = 300;
+    process.Reason = "URL Not found";
+} else if (process.httpResponseCode == 304) {
+    process.Status = 304;
+    process.Reason = "Connection Refused";
+} else if (process.httpResponseCode == 401) {
+    process.Status = 302;
+    process.Reason = "Backend Authentication Error";
+} else if (
+    process.httpResponseCode == 503 ||
+    process.httpResponseCode == 100 ||
+    process.httpResponseCode == 500
+) {
+    process.Status = 300;
+    process.Reason = "Backend System Not Available";
+} 
+//else if (process.httpResponseCode == 500) {
+//    process.Status = 500;
+//    process.Reason = "COS Internal Server Error";
+//}
+
+process.body = {
+"RsHdr":  
+{
+"Status":   process.Status ,
+"StatusDesc":   process.Reason ,
+"ClientID":  	process.ClientID	,
+"RqUID":  	process.RqUID	,
+"MsgType":  	process.MsgType	,
+"RsTimestamp":   process.RqTimestamp
+}
+}
+
+process.RefID = process.secretCode;
+
+XpathLogger.logMsgWithLogKeyV2(process.name, process.RqUID, "JOURNAL", "|"+ process.name +"|" + elapseTime + "|" + process.Status + "|" + process.Reason + "|" + process.fault.ctx::errorCode + "|" + process.fault.ctx::reason.substr(0,100) + ", " + process.httpResponseCode + "|JSON|" + process.RefID + "|1" + "|" + process.MsgType + "|" + process.globalElapse + "|10" , null);</con3:script>
+                    </con3:javaScript>
+                    <con3:assign varName="logMessage">
+                        <con2:id>_ActionId-a950142.Nf156ba1.0.19e0ba609b6.N7ffe</con2:id>
+                        <con3:expr>
+                            <con2:xqueryText>xquWq:logMessage($name, $RqUID, "ERROR", "Return Error Response", $body)</con2:xqueryText>
+                        </con3:expr>
+                    </con3:assign>
+                    <con2:reply isError="true">
+                        <con2:id>_ActionId-a950142.Nf156ba1.0.19e0ba609b6.N7ffb</con2:id>
+                    </con2:reply>
+                </con:actions>
+            </con:stage>
+        </con:pipeline>
+        <con:flow>
+            <con:pipeline-node name="Pipeline Pair Node1">
+                <con:request>request-a950142.N628a67da.0.19d3bfe6ec5.N7e92</con:request>
+                <con:response>response-a950142.N628a67da.0.19d3bfe6ec5.N7e91</con:response>
+            </con:pipeline-node>
+            <con:route-node name="RouteNode1" error-handler="error-a950142.N628a67da.0.19d3bfe6ec5.N77b5">
+                <con:context/>
+                <con:actions>
+                    <con1:ifThenElse>
+                        <con2:id>_ActionId-a950142.N628a67da.0.19d3bfe6ec5.N7b13</con2:id>
+                        <con1:case id="_BranchId-a950142.N628a67da.0.19d3bfe6ec5.N7b12">
+                            <con1:condition>
+                                <con2:xqueryText>$ClientID = "COSCMC"</con2:xqueryText>
+                            </con1:condition>
+                            <con1:actions>
+                                <con1:route xmlns:con1="http://www.bea.com/wli/sb/stages/routing/config" xmlns:con3="http://www.bea.com/wli/sb/stages/transform/config">
+                                    <con2:id>_ActionId-a950142.N628a67da.0.19d3bfe6ec5.N7aa0</con2:id>
+                                    <con1:service ref="AckBISILKToCOS/Services/AckBISILKToCOSSPUBS" xsi:type="ref:BusinessServiceRef" xmlns:ref="http://www.bea.com/wli/sb/reference"/>
+                                    <con1:outboundTransform>
+                                        <con3:routing-options>
+                                            <con2:id>_ActionId-a950121.N17cfa136.0.19d66bcf89a.N7ffe</con2:id>
+                                            <con3:restOptions>
+                                                <con3:verb>POST</con3:verb>
+                                                <con3:accept>application/json</con3:accept>
+                                            </con3:restOptions>
+                                        </con3:routing-options>
+                                        <con3:transport-headers>
+                                            <con2:id>_ActionId-a950142.N68647952.0.19df3b3ad2f.N7ffd</con2:id>
+                                            <con3:header-set>outbound-request</con3:header-set>
+                                            <con3:header value="expression" name="AuthenticationTicket">
+                                                <con2:xqueryText>$token</con2:xqueryText>
+                                            </con3:header>
+                                        </con3:transport-headers>
+                                        <con3:javaScript>
+                                            <con2:id>_ActionId-a950142.N628a67da.0.19d3bfe6ec5.N7a9f</con2:id>
+                                            <con3:script>var currentTime = new Date().getTime();
+process.backendTimeRq = currentTime;</con3:script>
+                                        </con3:javaScript>
+                                        <con3:assign varName="info">
+                                            <con2:id>_ActionId-a950142.N628a67da.0.19d3bfe6ec5.N7a9e</con2:id>
+                                            <con3:expr>
+                                                <con2:xqueryText>xquWq:logMessage($name, $RqUID, "NORMAL",concat("Send ", $ackNack, " to SPU"), $body)</con2:xqueryText>
+                                            </con3:expr>
+                                        </con3:assign>
+                                    </con1:outboundTransform>
+                                    <con1:responseTransform>
+                                        <con3:assign varName="info">
+                                            <con2:id>_ActionId-a950142.N628a67da.0.19d3bfe6ec5.N7a9c</con2:id>
+                                            <con3:expr>
+                                                <con2:xqueryText>xquWq:logMessage($name, $RqUID, "NORMAL", "Response message from SPU", $body)</con2:xqueryText>
+                                            </con3:expr>
+                                        </con3:assign>
+                                    </con1:responseTransform>
+                                </con1:route>
+                            </con1:actions>
+                        </con1:case>
+                        <con1:case id="_BranchId-a950142.N628a67da.0.19d3bfe6ec5.N7649">
+                            <con1:condition>
+                                <con2:xqueryText>$ClientID = "COSMCD"</con2:xqueryText>
+                            </con1:condition>
+                            <con1:actions>
+                                <con1:route xmlns:con1="http://www.bea.com/wli/sb/stages/routing/config" xmlns:con3="http://www.bea.com/wli/sb/stages/transform/config">
+                                    <con2:id>_ActionId-a950142.N628a67da.0.19d3bfe6ec5.N79c9</con2:id>
+                                    <con1:service ref="AckBISILKToCOS/Services/AckBISILKToCOSDKUBS" xsi:type="ref:BusinessServiceRef" xmlns:ref="http://www.bea.com/wli/sb/reference"/>
+                                    <con1:outboundTransform>
+                                        <con3:routing-options>
+                                            <con2:id>_ActionId-a950121.N17cfa136.0.19d66bcf89a.N7ffa</con2:id>
+                                            <con3:restOptions>
+                                                <con3:verb>POST</con3:verb>
+                                                <con3:accept>application/json</con3:accept>
+                                            </con3:restOptions>
+                                        </con3:routing-options>
+                                        <con3:transport-headers>
+                                            <con2:id>_ActionId-a950142.N68647952.0.19df3b3ad2f.N7ffa</con2:id>
+                                            <con3:header-set>outbound-request</con3:header-set>
+                                            <con3:header value="expression" name="AuthenticationTicket">
+                                                <con2:xqueryText>$token</con2:xqueryText>
+                                            </con3:header>
+                                        </con3:transport-headers>
+                                        <con3:javaScript>
+                                            <con2:id>_ActionId-a950142.N628a67da.0.19d3bfe6ec5.N79c8</con2:id>
+                                            <con3:script>var currentTime = new Date().getTime();
+process.backendTimeRq = currentTime;</con3:script>
+                                        </con3:javaScript>
+                                        <con3:assign varName="info">
+                                            <con2:id>_ActionId-a950142.N628a67da.0.19d3bfe6ec5.N79c7</con2:id>
+                                            <con3:expr>
+                                                <con2:xqueryText>xquWq:logMessage($name, $RqUID, "NORMAL",concat("Send ", $ackNack, " to DKU"), $body)</con2:xqueryText>
+                                            </con3:expr>
+                                        </con3:assign>
+                                    </con1:outboundTransform>
+                                    <con1:responseTransform>
+                                        <con3:assign varName="info">
+                                            <con2:id>_ActionId-a950142.N628a67da.0.19d3bfe6ec5.N79c5</con2:id>
+                                            <con3:expr>
+                                                <con2:xqueryText>xquWq:logMessage($name, $RqUID, "NORMAL", "Response message from DKU", $body)</con2:xqueryText>
+                                            </con3:expr>
+                                        </con3:assign>
+                                    </con1:responseTransform>
+                                </con1:route>
+                            </con1:actions>
+                        </con1:case>
+                    </con1:ifThenElse>
+                </con:actions>
+            </con:route-node>
+        </con:flow>
+        <con:partner-links/>
+    </con:router>
+</con:pipelineEntry>

@@ -1,0 +1,47 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+   <entry key="root_descriptor_alias">JMS_MESSAGE</entry>
+   <entry key="JMS_MESSAGE.REPORT_TYPE:db_column_type">NUMBER</entry>
+   <entry key="JMS_MESSAGE.RQUID:db_column_size">20</entry>
+   <entry key="JMS_MESSAGE.RECEIVER_ID:db_column_precision">30</entry>
+   <entry key="JMS_MESSAGE.RQTIMESTAMP:db_column_type">TIMESTAMP</entry>
+   <entry key="JMS_MESSAGE.CLIENTID:db_column_type">NUMBER</entry>
+   <entry key="JMS_MESSAGE.REPORT_TYPE:db_column_precision">38</entry>
+   <entry key="JMS_MESSAGE.CLIENTID:db_column_precision">10</entry>
+   <entry key="JMS_MESSAGE.STATUS:db_column_precision">3</entry>
+   <entry key="JMS_MESSAGE.RECEIVER_ID:db_column_type">NUMBER</entry>
+   <entry key="JMS_MESSAGE.AMOUNT:db_column_scale">2</entry>
+   <entry key="JMS_MESSAGE.PROCESS_NAME:db_column_type">VARCHAR2</entry>
+   <entry key="JMS_MESSAGE.CLIENTID:db_column_not_null">false</entry>
+   <entry key="JMS_MESSAGE.CLIENTID:db_column_scale">0</entry>
+   <entry key="JMS_MESSAGE:db_table_type">TABLE</entry>
+   <entry key="JMS_MESSAGE:db_column_8">AMOUNT</entry>
+   <entry key="JMS_MESSAGE:db_column_7">STATUS</entry>
+   <entry key="JMS_MESSAGE:db_column_6">RECEIVER_ID</entry>
+   <entry key="JMS_MESSAGE:db_column_5">PROCESS_NAME</entry>
+   <entry key="JMS_MESSAGE.AMOUNT:db_column_type">NUMBER</entry>
+   <entry key="JMS_MESSAGE:db_column_4">REPORT_TYPE</entry>
+   <entry key="JMS_MESSAGE:db_column_3">RQTIMESTAMP</entry>
+   <entry key="JMS_MESSAGE:db_column_2">CLIENTID</entry>
+   <entry key="JMS_MESSAGE.PROCESS_NAME:db_column_size">10</entry>
+   <entry key="JMS_MESSAGE:db_column_1">MSGTYPE</entry>
+   <entry key="JMS_MESSAGE.AMOUNT:db_column_precision">18</entry>
+   <entry key="JMS_MESSAGE:db_column_0">RQUID</entry>
+   <entry key="JMS_MESSAGE.MSGTYPE:db_column_not_null">false</entry>
+   <entry key="JMS_MESSAGE.RQUID:db_column_not_null">true</entry>
+   <entry key="JMS_MESSAGE.STATUS:db_column_scale">0</entry>
+   <entry key="JMS_MESSAGE.STATUS:db_column_type">NUMBER</entry>
+   <entry key="JMS_MESSAGE.RECEIVER_ID:db_column_not_null">false</entry>
+   <entry key="JMS_MESSAGE.RQTIMESTAMP:db_column_scale">6</entry>
+   <entry key="JMS_MESSAGE.RECEIVER_ID:db_column_scale">0</entry>
+   <entry key="JMS_MESSAGE.REPORT_TYPE:db_column_scale">0</entry>
+   <entry key="JMS_MESSAGE.REPORT_TYPE:db_column_not_null">false</entry>
+   <entry key="JMS_MESSAGE.MSGTYPE:db_column_type">VARCHAR2</entry>
+   <entry key="JMS_MESSAGE.PROCESS_NAME:db_column_not_null">false</entry>
+   <entry key="JMS_MESSAGE.RQUID:db_column_type">VARCHAR2</entry>
+   <entry key="JMS_MESSAGE.RQTIMESTAMP:db_column_not_null">false</entry>
+   <entry key="JMS_MESSAGE.AMOUNT:db_column_not_null">false</entry>
+   <entry key="JMS_MESSAGE.STATUS:db_column_not_null">false</entry>
+   <entry key="JMS_MESSAGE.MSGTYPE:db_column_size">2000</entry>
+</properties>

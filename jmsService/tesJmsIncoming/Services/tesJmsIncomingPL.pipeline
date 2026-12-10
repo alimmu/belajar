@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:pipelineEntry xmlns:con="http://www.bea.com/wli/sb/pipeline/config" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <con:coreEntry>
+        <con:binding type="Native REST" xsi:type="con:NativeRestBindingType"/>
+        <con:xqConfiguration>
+            <con:snippetVersion>1.0</con:snippetVersion>
+        </con:xqConfiguration>
+    </con:coreEntry>
+    <con:router>
+        <con:pipeline type="request" name="request-a950131.31798738.0.1a1a0641710.N7ffd">
+            <con:stage id="_StageId-a950131.31798738.0.1a1a0641710.N7ff7" name="initial">
+                <con:context/>
+                <con:actions>
+                    <con1:javaScript xmlns:con1="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.31798738.0.1a1a0641710.N7ff6</con2:id>
+                        <con1:script>// ===== RqHdr =====
+process.MsgType = process.body.RqHdr.MsgType;
+process.ClientID = process.body.RqHdr.ClientID;
+process.RqUID = process.body.RqHdr.RqUID;
+process.RqTimestamp = process.body.RqHdr.RqTimestamp;
+
+// ===== BODY =====
+var data = process.body.JMS_TRANSACTION;
+
+process.REPORT_TYPE = data.Report_Type;
+process.PROCESS_NAME = data.Process_Name;
+process.RECEIVER_ID = data.Receiver_ID;
+process.STATUS = data.Status;
+process.AMOUNT = data.Amount;
+
+// ===== START TIME =====
+var currentTime = new Date();
+process.startTime = currentTime.getTime();</con1:script>
+                    </con1:javaScript>
+                    <con1:assign varName="logInfo" xmlns:con1="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.31798738.0.1a1a0641710.N7fc2</con2:id>
+                        <con1:expr>
+                            <con2:xqueryText xmlns:con2="http://www.bea.com/wli/sb/stages/config">xquWq:logMessage($name, $RqUID, "NORMAL","Received request Incoming", $body)</con2:xqueryText>
+                        </con1:expr>
+                    </con1:assign>
+                </con:actions>
+            </con:stage>
+            <con:stage id="_StageId-a950131.31798738.0.1a1a0641710.N7ffb" name="validate">
+                <con:context/>
+                <con:actions>
+                    <con1:ifThenElse xmlns:con1="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.31798738.0.1a1a0641710.N7f83</con2:id>
+                        <con1:case id="_BranchId-a950131.31798738.0.1a1a0641710.N7f82">
+                            <con1:condition>
+                                <con2:javaScriptText xmlns:con2="http://www.bea.com/wli/sb/stages/config">process.MsgType != "TRANSFER_NOTIFICATION"</con2:javaScriptText>
+                            </con1:condition>
+                            <con1:actions>
+                                <con1:javaScript>
+                                    <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.31798738.0.1a1a0641710.N7f7f</con2:id>
+                                    <con1:script>process.StatusCode = 203;
+process.StatusDesc = "Unsupported MsgType-JS";</con1:script>
+                                </con1:javaScript>
+                                <con1:assign varName="logInfo">
+                                    <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.31798738.0.1a1a0641710.N7f7b</con2:id>
+                                    <con1:expr>
+                                        <con2:xqueryText xmlns:con2="http://www.bea.com/wli/sb/stages/config">xquWq:logMessage($name, $RqUID, "ERROR", "Invalid Request Message", &lt;body/>)</con2:xqueryText>
+                                    </con1:expr>
+                                </con1:assign>
+                                <con1:Error>
+                                    <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.31798738.0.1a1a0641710.N7f78</con2:id>
+                                    <con1:errCode>203</con1:errCode>
+                                    <con1:message>Unsupported MsgType-RE</con1:message>
+                                </con1:Error>
+                            </con1:actions>
+                        </con1:case>
+                        <con1:case id="_BranchId-a950131.31798738.0.1a1a0641710.N7f76">
+                            <con1:condition>
+                                <con2:javaScriptText xmlns:con2="http://www.bea.com/wli/sb/stages/config">!process.ClientID</con2:javaScriptText>
+                            </con1:condition>
+                            <con1:actions>
+                                <con1:javaScript>
+                                    <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.31798738.0.1a1a0641710.N7f6f</con2:id>
+                                    <con1:script>process.StatusCode = 208;
+process.StatusDesc = "ClientID is Required";</con1:script>
+                                </con1:javaScript>
+                                <con1:assign varName="logInfo">
+                                    <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.31798738.0.1a1a0641710.N7f65</con2:id>
+                                    <con1:expr>
+                                        <con2:xqueryText xmlns:con2="http://www.bea.com/wli/sb/stages/config">xquWq:logMessage($name, $RqUID, "ERROR", "Invalid Request Message", &lt;body/>)</con2:xqueryText>
+                                    </con1:expr>
+                                </con1:assign>
+                                <con1:Error>
+                                    <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.31798738.0.1a1a0641710.N7f59</con2:id>
+                                    <con1:errCode>208</con1:errCode>
+                                    <con1:message>ClientID is Required</con1:message>
+                                </con1:Error>
+                            </con1:actions>
+                        </con1:case>
+                        <con1:case id="_BranchId-a950131.31798738.0.1a1a0641710.N7f74">
+                            <con1:condition>
+                                <con2:javaScriptText xmlns:con2="http://www.bea.com/wli/sb/stages/config">!process.RqUID</con2:javaScriptText>
+                            </con1:condition>
+                            <con1:actions>
+                                <con1:javaScript>
+                                    <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.31798738.0.1a1a0641710.N7f6c</con2:id>
+                                    <con1:script>process.StatusCode = 208;
+process.StatusDesc = "ClientID is RqUID";</con1:script>
+                                </con1:javaScript>
+                                <con1:assign varName="logInfo">
+                                    <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.31798738.0.1a1a0641710.N7f61</con2:id>
+                                    <con1:expr>
+                                        <con2:xqueryText xmlns:con2="http://www.bea.com/wli/sb/stages/config">xquWq:logMessage($name, $RqUID, "ERROR", "Invalid Request Message", &lt;body/>)</con2:xqueryText>
+                                    </con1:expr>
+                                </con1:assign>
+                                <con1:Error>
+                                    <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.31798738.0.1a1a0641710.N7f56</con2:id>
+                                    <con1:errCode>208</con1:errCode>
+                                    <con1:message>RqUID is Required</con1:message>
+                                </con1:Error>
+                            </con1:actions>
+                        </con1:case>
+                        <con1:case id="_BranchId-a950131.31798738.0.1a1a0641710.N7f72">
+                            <con1:condition>
+                                <con2:javaScriptText xmlns:con2="http://www.bea.com/wli/sb/stages/config">!process.RqTimestamp</con2:javaScriptText>
+                            </con1:condition>
+                            <con1:actions>
+                                <con1:javaScript>
+                                    <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.31798738.0.1a1a0641710.N7f6a</con2:id>
+                                    <con1:script>process.StatusCode = 208;
+process.StatusDesc = "ClientID is RqTimestamp";</con1:script>
+                                </con1:javaScript>
+                                <con1:assign varName="logInfo">
+                                    <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.31798738.0.1a1a0641710.N7f5d</con2:id>
+                                    <con1:expr>
+                                        <con2:xqueryText xmlns:con2="http://www.bea.com/wli/sb/stages/config">xquWq:logMessage($name, $RqUID, "ERROR", "Invalid Request Message", &lt;body/>)</con2:xqueryText>
+                                    </con1:expr>
+                                </con1:assign>
+                                <con1:Error>
+                                    <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.31798738.0.1a1a0641710.N7f53</con2:id>
+                                    <con1:errCode>208</con1:errCode>
+                                    <con1:message>RqTimestamp is Required</con1:message>
+                                </con1:Error>
+                            </con1:actions>
+                        </con1:case>
+                        <con1:default/>
+                    </con1:ifThenElse>
+                </con:actions>
+            </con:stage>
+        </con:pipeline>
+        <con:pipeline type="response" name="response-a950131.31798738.0.1a1a0641710.N7ffc">
+            <con:stage id="_StageId-a950131.31798738.0.1a1a0641710.N7ffa" name="Stage1">
+                <con:context/>
+                <con:actions>
+                    <con1:javaScript xmlns:con1="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.31798738.0.1a1a0641710.N7f04</con2:id>
+                        <con1:script>// ===== ELAPSED TIME =====
+var endTime = new Date().getTime();
+process.elapsedTime = endTime - process.startTime;
+var status = "Sukses respone Pipeline";
+// ===== BENTUK JSON AKHIR =====
+var responseObj = {
+    "RqUID": process.RqUID,
+    "Status": status,
+    "ElapsedTime": process.elapsedTime + " ms"
+};
+
+process.responseJson = JSON.stringify(responseObj);
+
+// ===== REPLACE BODY OSB =====
+process.body = process.responseJson;</con1:script>
+                    </con1:javaScript>
+                    <con1:assign varName="logInfo" xmlns:con1="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.31798738.0.1a1a0641710.N7f01</con2:id>
+                        <con1:expr>
+                            <con2:xqueryText xmlns:con2="http://www.bea.com/wli/sb/stages/config">xquWq:logMessage($name, $RqUID,"NORMAL","Return Response To Client", $body)</con2:xqueryText>
+                        </con1:expr>
+                    </con1:assign>
+                </con:actions>
+            </con:stage>
+        </con:pipeline>
+        <con:pipeline type="error" name="error-a950131.31798738.0.1a1a0641710.N7f00">
+            <con:stage id="_StageId-a950131.31798738.0.1a1a0641710.N7eff" name="Stage1">
+                <con:context/>
+                <con:actions>
+                    <con1:assign varName="logInfo" xmlns:con1="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.31798738.0.1a1a0641710.N7efc</con2:id>
+                        <con1:expr>
+                            <con2:xqueryText xmlns:con2="http://www.bea.com/wli/sb/stages/config">xquWq:logMessage($name, $RqUID, "ERROR", "bankend not available", $fault)</con2:xqueryText>
+                        </con1:expr>
+                    </con1:assign>
+                    <con1:Error xmlns:con1="http://www.bea.com/wli/sb/stages/transform/config">
+                        <con2:id xmlns:con2="http://www.bea.com/wli/sb/stages/config">_ActionId-a950131.31798738.0.1a1a0641710.N7ef9</con2:id>
+                        <con1:errCode>404</con1:errCode>
+                        <con1:message>backend not available</con1:message>
+                    </con1:Error>
+                </con:actions>
+            </con:stage>
+        </con:pipeline>
+        <con:flow>
+            <con:pipeline-node name="Pipeline Pair Node1">
+                <con:request>request-a950131.31798738.0.1a1a0641710.N7ffd</con:request>
+                <con:response>response-a950131.31798738.0.1a1a0641710.N7ffc</con:response>
+            </con:pipeline-node>
+            <con:route-node name="RouteNode1" error-handler="error-a950131.31798738.0.1a1a0641710.N7f00" xmlns:con1="http://www.bea.com/wli/sb/stages/routing/config" xmlns:con2="http://www.bea.com/wli/sb/stages/config">
+                <con:context/>
+                <con:actions>
+                    <con1:route>
+                        <con2:id>_ActionId-a950131.N3b379b7e.0.1a19c78c882.N7ffd</con2:id>
+                        <con1:service ref="tesJmsIncoming/Services/tesJmsIncomingBS" xsi:type="ref:BusinessServiceRef" xmlns:ref="http://www.bea.com/wli/sb/reference"/>
+                        <con1:outboundTransform>
+                            <con3:replace varName="body" contents-only="true" xmlns:con3="http://www.bea.com/wli/sb/stages/transform/config">
+                                <con2:id>_ActionId-a950131.31798738.0.1a1a0641710.N7ef5</con2:id>
+                                <con3:expr>
+                                    <con2:xqueryText><![CDATA[<JmsMessage>
+  <MsgType>{ $MsgType }</MsgType>
+  <ClientID>{ $ClientID }</ClientID>
+  <RqUID>{ $RqUID }</RqUID>
+  <RqTimestamp>{ $RqTimestamp }</RqTimestamp>
+  <Report_Type>{ $REPORT_TYPE }</Report_Type>
+  <Process_Name>{ $PROCESS_NAME }</Process_Name>
+  <Receiver_ID>{ $RECEIVER_ID }</Receiver_ID>
+  <Status>{ $STATUS }</Status>
+  <Amount>{ $AMOUNT }</Amount>
+</JmsMessage>]]></con2:xqueryText>
+                                </con3:expr>
+                            </con3:replace>
+                            <con3:assign varName="logInfo" xmlns:con3="http://www.bea.com/wli/sb/stages/transform/config">
+                                <con2:id>_ActionId-a950131.31798738.0.1a1a0641710.N7f0a</con2:id>
+                                <con3:expr>
+                                    <con2:xqueryText>xquWq:logMessage($name, $RqUID, "NORMAL", "Sending Message to JMS", &lt;body/>)</con2:xqueryText>
+                                </con3:expr>
+                            </con3:assign>
+                        </con1:outboundTransform>
+                        <con1:responseTransform/>
+                    </con1:route>
+                </con:actions>
+            </con:route-node>
+        </con:flow>
+    </con:router>
+</con:pipelineEntry>

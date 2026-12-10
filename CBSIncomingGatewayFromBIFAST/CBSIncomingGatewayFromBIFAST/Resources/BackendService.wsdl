@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions
+    xmlns="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:tns="http://example.com/backend"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    targetNamespace="http://example.com/backend">
+
+    <types>
+        <xsd:schema targetNamespace="http://example.com/backend">
+            <xsd:element name="processRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="input" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="processResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="output" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+        </xsd:schema>
+    </types>
+
+    <message name="processRequestMessage">
+        <part name="parameters" element="tns:processRequest"/>
+    </message>
+
+    <message name="processResponseMessage">
+        <part name="parameters" element="tns:processResponse"/>
+    </message>
+
+    <portType name="BackendPortType">
+        <operation name="process">
+            <input  message="tns:processRequestMessage"/>
+            <output message="tns:processResponseMessage"/>
+        </operation>
+    </portType>
+
+    <binding name="BackendBinding" type="tns:BackendPortType">
+        <soap:binding style="document"
+                      transport="http://schemas.xmlsoap.org/soap/http"/>
+        <operation name="process">
+            <soap:operation soapAction="process"/>
+            <input>
+                <soap:body use="literal"/>
+            </input>
+            <output>
+                <soap:body use="literal"/>
+            </output>
+        </operation>
+    </binding>
+
+    <service name="BackendService">
+        <port name="BackendPort" binding="tns:BackendBinding">
+            <soap:address location="http://tstsoaapp14.corp.bi.go.id:8787/BackendService"/>
+        </port>
+    </service>
+</definitions>
